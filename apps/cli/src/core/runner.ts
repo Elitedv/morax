@@ -46,6 +46,7 @@ import {
   setupServerDeployment,
 } from '../modules/apps/server/index.js';
 import { addWeb } from '../modules/apps/web/index.js';
+import { promptUiPackage, runUiSetup } from '../modules/packages/ui/index.js';
 import { runEnvSetup, promptEnv } from '../modules/packages/env/index.js';
 import { promptAuth, setupAuth } from '../modules/packages/auth/index.js';
 import { setupDocker } from '../modules/docker/index.js';
@@ -101,6 +102,17 @@ export async function runWorkspaceScaffolder(
   // STEP 2: Frontend Web Application (Ask -> Setup)
   // =========================================================================
   const webFramework = await addWeb(projectPath);
+
+  // =========================================================================
+  // STEP 2.5: Shared UI Component Library (@repo/ui)
+  // =========================================================================
+  let hasSharedUi = false;
+  if (webFramework !== 'skip') {
+    hasSharedUi = await promptUiPackage();
+    if (hasSharedUi) {
+      await runUiSetup(projectPath);
+    }
+  }
 
   // =========================================================================
   // STEP 3: Code Quality & Modular TypeScript (Ask -> Setup)
@@ -259,6 +271,7 @@ export async function runWorkspaceScaffolder(
     formatter,
     hasEnv: shouldSetupEnv,
     hasAuth: shouldSetupAuth,
+    hasSharedUi,
   });
 
   await setupReadme(projectPath, name, {

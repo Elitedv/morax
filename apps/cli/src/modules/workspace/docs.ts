@@ -17,6 +17,7 @@ export interface ProjectDocsOptions {
   webFramework?: 'nextjs' | 'react' | 'skip';
   hasEnv?: boolean;
   hasAuth?: boolean;
+  hasSharedUi?: boolean;
 }
 
 export async function setupProjectDocs(
@@ -40,6 +41,7 @@ export async function setupProjectDocs(
     webFramework,
     hasEnv,
     hasAuth,
+    hasSharedUi,
   } = options;
 
   // 1. docs/ARCHITECTURE.md
@@ -78,6 +80,11 @@ export async function setupProjectDocs(
           `  - **\`@repo/auth\`**: Centralized Better Auth server instance and configuration.`,
         ]
       : []),
+    ...(hasSharedUi
+      ? [
+          '  - **`@repo/ui`**: Shared UI component library powered by shadcn, Radix UI primitives, and Tailwind CSS.',
+        ]
+      : []),
     '  - **`@config/typescript`**: Shared `tsconfig.json` base presets ensuring uniform compilation.',
     ...(hasDocker
       ? [
@@ -92,6 +99,7 @@ export async function setupProjectDocs(
     '',
     '## Dependency Flow',
     '```text',
+    ...(hasSharedUi ? ['apps/web ──► @repo/ui'] : []),
     'apps/web ──► @repo/env',
     'apps/server ──► @repo/db ──► @repo/env',
     '```',

@@ -88,8 +88,8 @@ export async function installSkills(projectPath: string) {
 
   try {
     await runInteractiveCommand(
-      'pnpm',
-      ['dlx', 'skills', 'add', 'AshutoshDM1/skills'],
+      'bunx',
+      ['skills', 'add', 'AshutoshDM1/skills'],
       projectPath,
     );
     console.log(pc.green('\n✔ Skills installation completed\n'));
