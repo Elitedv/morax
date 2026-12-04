@@ -22,18 +22,18 @@ export async function setupReadme(
         '### Docker Infrastructure',
         'Manage local services using the workspace helper script:',
         '```bash',
-        './scripts/command.sh infra-up       # Start all local docker services in background',
-        './scripts/command.sh infra-down     # Stop all local docker services',
+        './scripts/docker.sh infra-up       # Start all local docker services in background',
+        './scripts/docker.sh infra-down     # Stop all local docker services',
         ...(options.dockerServices?.postgres
           ? [
-              './scripts/command.sh postgres-up   # Start PostgreSQL service only',
-              './scripts/command.sh postgres-down # Stop PostgreSQL service only',
+              './scripts/docker.sh postgres-up   # Start PostgreSQL service only',
+              './scripts/docker.sh postgres-down # Stop PostgreSQL service only',
             ]
           : []),
         ...(options.dockerServices?.redis
           ? [
-              './scripts/command.sh redis-up      # Start Redis service only',
-              './scripts/command.sh redis-down    # Stop Redis service only',
+              './scripts/docker.sh redis-up      # Start Redis service only',
+              './scripts/docker.sh redis-down    # Stop Redis service only',
             ]
           : []),
         '```',
@@ -99,26 +99,26 @@ export async function setupReadme(
     '',
     '## Workspace Structure',
     '',
-    '- **`apps/`** â€” Frontend applications, backend servers, and user-facing services.',
-    '- **`packages/`** â€” Shared modules, TypeScript configurations, and common utility libraries.',
+    '- **`apps/`** Ã¢â‚¬â€ Frontend applications, backend servers, and user-facing services.',
+    '- **`packages/`** Ã¢â‚¬â€ Shared modules, TypeScript configurations, and common utility libraries.',
     ...(options.hasDocker
       ? [
-          '  - **`docker/`** â€” Local container infrastructure configurations (docker-compose.yml).',
+          '  - **`docker/`** Ã¢â‚¬â€ Local container infrastructure configurations (docker-compose.yml).',
         ]
       : []),
     ...(options.hasDockerScripts
       ? [
-          '  - **`scripts/`** â€” Cross-platform container helper scripts (docker.sh, docker.js).',
+          '  - **`scripts/`** Ã¢â‚¬â€ Cross-platform container helper scripts (docker.sh, docker.js).',
         ]
       : []),
     ...(options.hasDb
       ? [
-          `  - **\`packages/db\`** â€” Shared database schemas, migrations, and Drizzle ORM client.`,
+          `  - **\`packages/db\`** Ã¢â‚¬â€ Shared database schemas, migrations, and Drizzle ORM client.`,
         ]
       : []),
     ...(options.hasAuth
       ? [
-          `  - **\`packages/auth\`** â€” Shared Better Auth server instance and configuration.`,
+          `  - **\`packages/auth\`** Ã¢â‚¬â€ Shared Better Auth server instance and configuration.`,
         ]
       : []),
     '',

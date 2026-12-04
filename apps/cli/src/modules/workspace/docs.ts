@@ -44,7 +44,7 @@ export async function setupProjectDocs(
 
   // 1. docs/ARCHITECTURE.md
   const architectureMd = [
-    `# Architecture Overview Ã¢â‚¬â€ ${projectName}`,
+    `# Architecture Overview ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${projectName}`,
     '',
     'This document outlines the high-level architecture and workspace structure of this monorepo.',
     '',
@@ -92,7 +92,11 @@ export async function setupProjectDocs(
     '',
     '## Dependency Flow',
     '```text',
-    ...(hasSharedUi ? ['apps/web Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€“Âº @packages/ui'] : []),
+    ...(hasSharedUi
+      ? [
+          'apps/web ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬â€œÃ‚Âº @packages/ui',
+        ]
+      : []),
     ...(hasServer && hasDb ? ['apps/server -> @packages/db'] : []),
     '```',
     '',
@@ -115,13 +119,13 @@ export async function setupProjectDocs(
       '## Structure',
       '```text',
       'packages/db/',
-      'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ src/',
-      'Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ schema/             # Drizzle table schemas and type definitions',
-      'Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ index.ts',
-      'Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ client.ts           # Initialized Drizzle client instance',
-      'Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ index.ts            # Public library exports',
-      'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ drizzle/                # Generated SQL migration files',
-      'Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ drizzle.config.ts       # Drizzle Kit configuration',
+      'ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ src/',
+      'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ schema/             # Drizzle table schemas and type definitions',
+      'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬ÂÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ index.ts',
+      'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ client.ts           # Initialized Drizzle client instance',
+      'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬ÂÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ index.ts            # Public library exports',
+      'ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ drizzle/                # Generated SQL migration files',
+      'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬ÂÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ drizzle.config.ts       # Drizzle Kit configuration',
       '```',
       '',
       '## Common Commands',
@@ -194,18 +198,18 @@ export async function setupProjectDocs(
         ? [
             '```bash',
             '# Local infrastructure commands',
-            './scripts/command.sh infra-up       # Start all services in the background',
-            './scripts/command.sh infra-down     # Stop all container services',
+            './scripts/docker.sh infra-up       # Start all services in the background',
+            './scripts/docker.sh infra-down     # Stop all container services',
             ...(dockerServices?.postgres
               ? [
-                  './scripts/command.sh postgres-up   # Start PostgreSQL container only',
-                  './scripts/command.sh postgres-down # Stop PostgreSQL container only',
+                  './scripts/docker.sh postgres-up   # Start PostgreSQL container only',
+                  './scripts/docker.sh postgres-down # Stop PostgreSQL container only',
                 ]
               : []),
             ...(dockerServices?.redis
               ? [
-                  './scripts/command.sh redis-up      # Start Redis container only',
-                  './scripts/command.sh redis-down    # Stop Redis container only',
+                  './scripts/docker.sh redis-up      # Start Redis container only',
+                  './scripts/docker.sh redis-down    # Stop Redis container only',
                 ]
               : []),
             '```',
@@ -271,10 +275,10 @@ export async function setupProjectDocs(
       '## Structure',
       '```text',
       'packages/auth/',
-      'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ src/',
-      'Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ index.ts        # Server auth instance: betterAuth({...})',
-      'Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ origins.ts      # Allowed trusted CORS origins',
-      'Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ package.json',
+      'ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ src/',
+      'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ index.ts        # Server auth instance: betterAuth({...})',
+      'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬ÂÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ origins.ts      # Allowed trusted CORS origins',
+      'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬ÂÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ package.json',
       '```',
       '',
       '## Server Mounting',

@@ -4,7 +4,7 @@ import handleCancel from '../../utils/isCancel.js';
 import { setupProjectDocs, type ProjectDocsOptions } from './docs.js';
 import { setupAgentDocs, type AgentDocsOptions } from './agents.js';
 import { setupLicense, type LicenseType } from './license.js';
-import { setupDockerScripts } from './scripts.js';
+import { setupDockerScripts, setupGoodCommandsScript } from './scripts.js';
 
 export interface WorkspaceExtrasOptions
   extends ProjectDocsOptions, AgentDocsOptions {
@@ -94,6 +94,8 @@ export async function promptAndSetupExtras(
   s.start('Generating documentation and repository files...');
 
   try {
+    await setupGoodCommandsScript(projectPath, options.projectName);
+
     if (hasScripts) {
       await setupDockerScripts(projectPath, options.dockerServices);
     }

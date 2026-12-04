@@ -94,8 +94,8 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
       commands.push(
         '',
         '# Docker Infrastructure (Runner script)',
-        './scripts/command.sh infra-up          # Start Docker infrastructure services',
-        './scripts/command.sh infra-down        # Stop Docker infrastructure services',
+        './scripts/docker.sh infra-up          # Start Docker infrastructure services',
+        './scripts/docker.sh infra-down        # Stop Docker infrastructure services',
       );
     } else {
       commands.push(
@@ -120,7 +120,7 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
   commands.push('```');
 
   return [
-    `# CLAUDE.md Ã¢â‚¬â€ Agent & Assistant Guide for ${projectName}`,
+    `# CLAUDE.md ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Agent & Assistant Guide for ${projectName}`,
     '',
     'This file provides guidelines and architectural context for Claude Code and AI assistants working in this repository.',
     '',
@@ -130,41 +130,41 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
     '## Workspace Structure',
     '```text',
     `${projectName}/`,
-    'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ apps/',
+    'ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ apps/',
     ...(hasServer
       ? [
-          'Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ server/             # Backend API service',
+          'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ server/             # Backend API service',
         ]
       : []),
     ...(webFramework && webFramework !== 'skip'
       ? [
-          'Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ web/                # Frontend application',
+          'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬ÂÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ web/                # Frontend application',
         ]
       : []),
-    'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ packages/',
+    'ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ packages/',
     ...(hasDb
       ? [
-          'Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ db/                 # Drizzle ORM client, schemas & migrations',
+          'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ db/                 # Drizzle ORM client, schemas & migrations',
         ]
       : []),
     ...(hasAuth
       ? [
-          'Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ auth/               # Shared Better Auth server configuration (@packages/auth)',
+          'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ auth/               # Shared Better Auth server configuration (@packages/auth)',
         ]
       : []),
-    'Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ typescript/         # Shared TypeScript configs (@packages/typescript)',
+    'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬ÂÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ typescript/         # Shared TypeScript configs (@packages/typescript)',
     ...(hasDocker
       ? [
-          'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ docker/                 # docker-compose.yml configuration',
+          'ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ docker/                 # docker-compose.yml configuration',
         ]
       : []),
     ...(hasDockerScripts
       ? [
-          'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ scripts/                # Helper scripts (docker.sh, docker.js)',
+          'ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ scripts/                # Helper scripts (docker.sh, docker.js)',
         ]
       : []),
-    'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ .env                    # Monorepo single source of truth for secrets',
-    'Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ package.json            # Root workspace orchestrator',
+    'ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ .env                    # Monorepo single source of truth for secrets',
+    'ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬ÂÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ package.json            # Root workspace orchestrator',
     '```',
     '',
     '## Key Commands',
@@ -201,7 +201,7 @@ export function generateAgentsMd(options: AgentDocsOptions): string {
   const { projectName } = options;
 
   return [
-    `# AGENTS.md Ã¢â‚¬â€ Universal AI Agent Guidelines for ${projectName}`,
+    `# AGENTS.md ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Universal AI Agent Guidelines for ${projectName}`,
     '',
     'This document defines behavior rules, code conventions, and system architecture for AI agents (Cursor, Antigravity, Windsurf, Copilot, Codex) modifying this repository.',
     '',
