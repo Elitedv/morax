@@ -1,10 +1,11 @@
 import pc from 'picocolors';
 import fsPromises from 'fs/promises';
 import path from 'path';
-import { confirm, spinner, text } from '@clack/prompts';
+import { confirm, spinner } from '@clack/prompts';
 import handleCancel from '../../../utils/isCancel.js';
 import { runCommand, runInteractiveCommand } from '../../../utils/exec.js';
 import { removeBunLockfiles } from '../../../utils/cleanBunLock.js';
+import { initShadcnInteractive } from './shadcn.js';
 
 export async function setupReact(projectPath: string, isMonorepo = true) {
   const appsDir = isMonorepo
@@ -269,36 +270,7 @@ export async function setupReact(projectPath: string, isMonorepo = true) {
 
     if (setupShadcnPrompt) {
       // 8. Prompt for preset and initialize shadcn UI
-      const hasPreset = await confirm({
-        message: 'Do you have a custom shadcn UI preset code?',
-        initialValue: false,
-      });
-      handleCancel(hasPreset);
-
-      let presetCode = '';
-      if (hasPreset) {
-        const enteredPreset = await text({
-          message: 'Enter your custom shadcn UI preset code:',
-          placeholder: 'e.g. 123456',
-          validate: (val) => {
-            if (!val || !val.trim()) return 'Preset code cannot be empty';
-            return;
-          },
-        });
-        handleCancel(enteredPreset);
-        presetCode = (enteredPreset as string).trim();
-      }
-
-      const args = ['shadcn@latest', 'init'];
-      if (presetCode) {
-        args.push('--preset', presetCode);
-      }
-      args.push('--template', 'vite');
-
-      console.log(
-        pc.cyan('\nStarting interactive shadcn UI initialization...'),
-      );
-      await runInteractiveCommand('bunx', args, webDir);
+      await initShadcnInteractive(webDir, 'vite');
 
       // Clean up any stray bun lockfiles
       await removeBunLockfiles(webDir, projectPath);

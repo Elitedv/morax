@@ -1,4 +1,4 @@
-import { confirm } from '@clack/prompts';
+import { confirm, text } from '@clack/prompts';
 import pc from 'picocolors';
 import handleCancel from '../../../utils/isCancel.js';
 import { removeBunLockfiles } from '../../../utils/cleanBunLock.js';
@@ -14,18 +14,50 @@ export async function promptShadcn() {
   });
 }
 
+/**
+ * Prompts for an optional custom shadcn UI preset code and runs
+ * `bunx shadcn@latest init` for the specified template ('vite' | 'next').
+ */
+export async function initShadcnInteractive(
+  targetDir: string,
+  template: 'vite' | 'next',
+) {
+  const hasPreset = await confirm({
+    message: 'Do you have a custom shadcn UI preset code?',
+    initialValue: false,
+  });
+  handleCancel(hasPreset);
+
+  let presetCode = '';
+  if (hasPreset) {
+    const enteredPreset = await text({
+      message: 'Enter your custom shadcn UI preset code:',
+      placeholder: 'e.g. 123456',
+      validate: (val) => {
+        if (!val || !val.trim()) return 'Preset code cannot be empty';
+        return;
+      },
+    });
+    handleCancel(enteredPreset);
+    presetCode = (enteredPreset as string).trim();
+  }
+
+  const args = ['shadcn@latest', 'init'];
+  if (presetCode) {
+    args.push('--preset', presetCode);
+  }
+  args.push('--template', template);
+
+  console.log(pc.cyan('\nStarting interactive shadcn UI initialization...'));
+  await runInteractiveCommand('bunx', args, targetDir);
+}
+
 export async function setupShadcn(projectPath: string, isMonorepo = true) {
   const webDir = isMonorepo
     ? path.join(projectPath, 'apps', 'web')
     : projectPath;
 
-  // Run bunx shadcn@latest init --template next interactively!
-  console.log(pc.cyan('\nStarting interactive shadcn UI initialization...'));
-  await runInteractiveCommand(
-    'bunx',
-    ['shadcn@latest', 'init', '--template', 'next'],
-    webDir,
-  );
+  await initShadcnInteractive(webDir, 'next');
 
   // Clean up any stray bun lockfiles
   await removeBunLockfiles(webDir, projectPath);

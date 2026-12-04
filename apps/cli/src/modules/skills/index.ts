@@ -1,9 +1,9 @@
-import { confirm } from '@clack/prompts';
+import { confirm, spinner } from '@clack/prompts';
 import pc from 'picocolors';
 import fsPromises from 'fs/promises';
 import path from 'path';
 import handleCancel from '../../utils/isCancel.js';
-import { runInteractiveCommand } from '../../utils/exec.js';
+import { runCommand } from '../../utils/exec.js';
 
 export async function promptSkills(): Promise<boolean> {
   const result = await confirm({
@@ -83,23 +83,74 @@ export async function moveRulesToAgentRoot(projectPath: string) {
   }
 }
 
-export async function installSkills(projectPath: string) {
-  console.log(pc.cyan('\nLaunching interactive skills CLI (skills.sh)...\n'));
+interface SkillSpec {
+  label: string;
+  command: string;
+}
 
-  try {
-    await runInteractiveCommand(
-      'bunx',
-      ['skills', 'add', 'AshutoshDM1/skills'],
-      projectPath,
-    );
-    console.log(pc.green('\n✔ Skills installation completed\n'));
-  } catch (error: any) {
-    console.log(
+const DEFAULT_SKILLS: SkillSpec[] = [
+  {
+    label: 'pbakaus/impeccable',
+    command: 'bunx skills add pbakaus/impeccable --all',
+  },
+  {
+    label: 'benjitaylor/skills (stageshow)',
+    command: 'bunx skills add benjitaylor/skills --skill stageshow -a "*" -y',
+  },
+  {
+    label: 'Surajmaurya1/anti-slop-ui',
+    command: 'bunx skills add Surajmaurya1/anti-slop-ui --all',
+  },
+  {
+    label: 'imskyleen/animate-ui',
+    command: 'bunx skills add imskyleen/animate-ui --all',
+  },
+];
+
+export async function installSkills(projectPath: string) {
+  const s = spinner();
+  s.start('Installing AI Agent Skills (skills.sh)...');
+
+  const results = await Promise.allSettled(
+    DEFAULT_SKILLS.map((skill) =>
+      runCommand(skill.command, { cwd: projectPath, silent: true }),
+    ),
+  );
+
+  const succeeded: string[] = [];
+  const failed: { label: string; reason: string }[] = [];
+
+  results.forEach((result, index) => {
+    const skill = DEFAULT_SKILLS[index];
+    if (result.status === 'fulfilled') {
+      succeeded.push(skill.label);
+    } else {
+      failed.push({
+        label: skill.label,
+        reason: result.reason?.message || 'Unknown error',
+      });
+    }
+  });
+
+  if (failed.length === 0) {
+    s.stop(pc.green(`✔ Installed ${succeeded.length} AI Agent Skills`));
+  } else if (succeeded.length > 0) {
+    s.stop(
       pc.yellow(
-        `\n⚠ Note: Skills installation ended (${error.message || 'CLI exited'})\n`,
+        `⚠ Installed ${succeeded.length}/${DEFAULT_SKILLS.length} AI Agent Skills (${failed.length} failed)`,
       ),
     );
+  } else {
+    s.stop(pc.yellow('⚠ AI Agent Skills installation failed'));
   }
+
+  for (const label of succeeded) {
+    console.log(pc.green(`  ✔ ${label}`));
+  }
+  for (const item of failed) {
+    console.log(pc.yellow(`  ✖ ${item.label}: ${item.reason}`));
+  }
+  console.log('');
 
   // Move rules from .agent/skills/rules to root /.agent/rules for AI configuration
   await moveRulesToAgentRoot(projectPath);

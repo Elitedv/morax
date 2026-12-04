@@ -756,7 +756,7 @@ create-morax
    export * from './components/input.js';
    ```
 
-### 4. Verify in `apps/web`
+### 4. Verify in `apps/web
 
 Navigate into `my-shadcn-monorepo`:
 

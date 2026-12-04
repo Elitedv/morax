@@ -49,6 +49,142 @@ export async function generateUiBarrel(uiDir: string) {
   await fsPromises.writeFile(indexPath, statements.join('\n') + '\n', 'utf8');
 }
 
+const ICON_LIBRARY_PACKAGES: Record<string, string[]> = {
+  lucide: ['lucide-react'],
+  hugeicons: ['@hugeicons/react', '@hugeicons/core-free-icons'],
+  tabler: ['@tabler/icons-react'],
+  phosphor: ['@phosphor-icons/react'],
+  remixicon: ['@remixicon/react'],
+  radix: ['@radix-ui/react-icons'],
+};
+
+const KNOWN_SHADCN_PACKAGES = new Set([
+  'shadcn',
+  'class-variance-authority',
+  'tw-animate-css',
+  'lucide-react',
+  '@tabler/icons-react',
+  '@phosphor-icons/react',
+  '@remixicon/react',
+  '@radix-ui/react-icons',
+  'radix-ui',
+  '@base-ui/react',
+]);
+
+/**
+ * Collects shadcn-related runtime dependencies (icon libraries, UI primitives,
+ * @fontsource/* fonts, cn, class-variance-authority, tw-animate-css) from apps/web
+ * and components.json so packages/ui mirrors the user's chosen shadcn preset.
+ */
+function collectShadcnRuntimeDeps(
+  webPkg: any,
+  componentsConfig: any,
+): string[] {
+  const deps = new Set<string>([
+    'shadcn',
+    'class-variance-authority',
+    'cn',
+    'tw-animate-css',
+  ]);
+
+  const webAllDeps: Record<string, string> = {
+    ...(webPkg?.dependencies || {}),
+    ...(webPkg?.devDependencies || {}),
+  };
+
+  let hasIconPackage = false;
+  for (const pkgName of Object.keys(webAllDeps)) {
+    const isIconPkg =
+      pkgName.startsWith('@hugeicons/') ||
+      pkgName === 'lucide-react' ||
+      pkgName === '@tabler/icons-react' ||
+      pkgName === '@phosphor-icons/react' ||
+      pkgName === '@remixicon/react' ||
+      pkgName === '@radix-ui/react-icons';
+
+    if (isIconPkg) {
+      hasIconPackage = true;
+      deps.add(pkgName);
+    } else if (
+      KNOWN_SHADCN_PACKAGES.has(pkgName) ||
+      pkgName.startsWith('@radix-ui/') ||
+      pkgName.startsWith('@fontsource/')
+    ) {
+      deps.add(pkgName);
+    }
+  }
+
+  if (!hasIconPackage) {
+    const iconLib = componentsConfig?.iconLibrary || 'lucide';
+    const mapped = ICON_LIBRARY_PACKAGES[iconLib] || ['lucide-react'];
+    for (const pkg of mapped) {
+      deps.add(pkg);
+    }
+  }
+
+  return Array.from(deps);
+}
+
+/**
+ * Ensures apps/web compiles @repo/ui (Next.js transpilePackages) and scans
+ * packages/ui/src for Tailwind v4 utility classes (@source directive).
+ */
+async function wireWebAppForUi(webDir: string) {
+  // 1. Add transpilePackages: ['@repo/ui'] to next.config.* if present
+  for (const configName of [
+    'next.config.ts',
+    'next.config.mjs',
+    'next.config.js',
+  ]) {
+    const configPath = path.join(webDir, configName);
+    try {
+      const content = await fsPromises.readFile(configPath, 'utf8');
+      if (content.includes('transpilePackages')) break;
+
+      const updated = content.replace(
+        /(const\s+nextConfig[^=]*=\s*\{|export\s+default\s+\{)/,
+        `$1\n  transpilePackages: ['@repo/ui'],`,
+      );
+      if (updated !== content) {
+        await fsPromises.writeFile(configPath, updated, 'utf8');
+      }
+      break;
+    } catch {}
+  }
+
+  // 2. Add Tailwind v4 @source directive in apps/web CSS so @repo/ui classes are generated
+  const cssCandidates = [
+    path.join(webDir, 'src', 'app', 'globals.css'),
+    path.join(webDir, 'app', 'globals.css'),
+    path.join(webDir, 'src', 'index.css'),
+    path.join(webDir, 'src', 'globals.css'),
+  ];
+
+  for (const cssPath of cssCandidates) {
+    try {
+      const cssContent = await fsPromises.readFile(cssPath, 'utf8');
+      if (cssContent.includes('packages/ui')) break;
+
+      const relativeToUi = path
+        .relative(
+          path.dirname(cssPath),
+          path.join(webDir, '..', '..', 'packages', 'ui', 'src'),
+        )
+        .replace(/\\/g, '/');
+      const sourceLine = `@source "${relativeToUi}/**/*.{ts,tsx}";`;
+
+      const updatedCss = cssContent.replace(
+        /(@import\s+["']tailwindcss["'];?)/,
+        `$1\n${sourceLine}`,
+      );
+      if (updatedCss !== cssContent) {
+        await fsPromises.writeFile(cssPath, updatedCss, 'utf8');
+      }
+      break;
+    } catch {}
+  }
+}
+
 export async function setupUiPackage(options: SetupUiOptions) {
   const { projectPath } = options;
   const uiDir = path.join(projectPath, 'packages', 'ui');
@@ -69,18 +205,19 @@ export async function setupUiPackage(options: SetupUiOptions) {
     await fsPromises.mkdir(componentsDir, { recursive: true });
     await fsPromises.mkdir(uiComponentsDir, { recursive: true });
 
-    // Detect React versions from apps/web/package.json if available
+    // Detect React versions & shadcn-installed packages from apps/web/package.json
     let reactVersion = '19.3.0';
     let reactDomVersion = '19.3.0';
     let typesReactVersion = '^19.3.0';
     let typesReactDomVersion = '^19.3.0';
+    let webPkg: any = null;
 
     try {
       const webPkgRaw = await fsPromises.readFile(
         path.join(webDir, 'package.json'),
         'utf8',
       );
-      const webPkg = JSON.parse(webPkgRaw);
+      webPkg = JSON.parse(webPkgRaw);
       if (webPkg.dependencies?.react) {
         reactVersion = webPkg.dependencies.react;
       }
@@ -134,6 +271,7 @@ export async function setupUiPackage(options: SetupUiOptions) {
         './components/*': './src/components/*.tsx',
         './components/ui/*': './src/components/ui/*.tsx',
         './lib/*': './src/lib/*.ts',
+        './globals.css': './src/globals.css',
         './styles/*': './src/styles/*.css',
       },
       scripts: {
@@ -251,6 +389,7 @@ export async function setupUiPackage(options: SetupUiOptions) {
       path.join(webDir, 'src', 'app', 'globals.css'),
       path.join(webDir, 'app', 'globals.css'),
       path.join(webDir, 'src', 'globals.css'),
+      path.join(webDir, 'src', 'index.css'),
     ];
 
     let globalsContent = '';
@@ -283,18 +422,23 @@ export async function setupUiPackage(options: SetupUiOptions) {
       );
     } catch {}
 
+    // Wire apps/web (transpilePackages for Next.js & Tailwind @source for UI components)
+    await wireWebAppForUi(webDir);
+
     s.stop(pc.green('✔ Initialized packages/ui directory and configuration'));
 
-    // 4. Install shadcn related packages:
-    // pnpm add shadcn class-variance-authority cn lucide-react tw-animate-css
+    // 4. Install shadcn-related dependencies mirrored from apps/web (icons, primitives, fonts, cn, tailwind)
+    const runtimeDeps = collectShadcnRuntimeDeps(webPkg, componentsConfig);
     const sInstall = spinner();
-    sInstall.start('Installing shadcn dependencies in packages/ui...');
-    await runCommand(
-      'pnpm add shadcn class-variance-authority cn lucide-react tw-animate-css',
-      { cwd: uiDir },
+    sInstall.start(
+      'Installing shadcn & Tailwind dependencies in packages/ui...',
     );
+    await runCommand(`pnpm add ${runtimeDeps.join(' ')}`, { cwd: uiDir });
+    await runCommand('pnpm add -D tailwindcss', { cwd: uiDir });
     await removeBunLockfiles(uiDir, projectPath);
-    sInstall.stop(pc.green('✔ Installed shadcn dependencies in packages/ui'));
+    sInstall.stop(
+      pc.green('✔ Installed shadcn & Tailwind dependencies in packages/ui'),
+    );
 
     // 5. Interactive bunx shadcn add command
     console.log(
