@@ -18,7 +18,6 @@ export interface AuthSetupOptions {
   webFramework: WebFramework;
   hasServer: boolean;
   hasWeb: boolean;
-  hasEnv: boolean;
 }
 
 export async function promptAuth(): Promise<boolean> {
@@ -32,7 +31,7 @@ export async function promptAuth(): Promise<boolean> {
 }
 
 export async function setupAuth(options: AuthSetupOptions) {
-  const { projectPath, dialect, serverFramework, hasServer, hasEnv } = options;
+  const { projectPath, dialect, serverFramework, hasServer } = options;
 
   const s = spinner();
   s.start('Configuring shared Better Auth package (@packages/auth)...');
@@ -74,7 +73,6 @@ export async function setupAuth(options: AuthSetupOptions) {
       dependencies: {
         '@packages/db': 'workspace:*',
         'better-auth': '^1.1.21',
-        ...(hasEnv ? { '@packages/env': 'workspace:*' } : {}),
       },
       devDependencies: {
         '@packages/typescript': 'workspace:*',
@@ -105,20 +103,13 @@ export async function setupAuth(options: AuthSetupOptions) {
     );
 
     // 3. packages/auth/src/lib/origins.ts
-    const rawClientUrlExpr = hasEnv
-      ? 'env.auth.CLIENT_URL'
-      : 'process.env.CLIENT_URL || \'["http://localhost:5173", "http://localhost:3000"]\'';
-    const authUrlExpr = hasEnv
-      ? 'env.auth.BETTER_AUTH_URL'
-      : "process.env.BETTER_AUTH_URL || 'http://localhost:3001'";
-    const isProdExpr = hasEnv
-      ? "env.server.NODE_ENV === 'production'"
-      : "process.env.NODE_ENV === 'production'";
+    const rawClientUrlExpr =
+      'process.env.CLIENT_URL || \'["http://localhost:5173", "http://localhost:3000"]\'';
+    const authUrlExpr =
+      "process.env.BETTER_AUTH_URL || 'http://localhost:3001'";
+    const isProdExpr = "process.env.NODE_ENV === 'production'";
 
     const originsLibLines: string[] = [];
-    if (hasEnv) {
-      originsLibLines.push("import { env } from '@packages/env';", '');
-    }
     originsLibLines.push(
       '/**',
       ' * Parse client URLs from environment variable (supports JSON array or comma-separated list)',
@@ -161,21 +152,14 @@ export async function setupAuth(options: AuthSetupOptions) {
 
     // 4. packages/auth/src/lib/auth.ts
     const isSqlite = dialect === 'sqlite';
-    const secretExpr = hasEnv
-      ? 'env.auth.BETTER_AUTH_SECRET'
-      : "process.env.BETTER_AUTH_SECRET || 'secret-morax-auth-key-change-in-production'";
-    const baseUrlExpr = hasEnv
-      ? 'env.auth.BETTER_AUTH_URL'
-      : "process.env.BETTER_AUTH_URL || 'http://localhost:3001'";
-    const cookieDomainExpr = hasEnv
-      ? 'env.auth.COOKIE_DOMAIN'
-      : 'process.env.COOKIE_DOMAIN';
-    const googleIdExpr = hasEnv
-      ? 'env.auth.GOOGLE_CLIENT_ID'
-      : "process.env.GOOGLE_CLIENT_ID || 'google-client-id'";
-    const googleSecretExpr = hasEnv
-      ? 'env.auth.GOOGLE_CLIENT_SECRET'
-      : "process.env.GOOGLE_CLIENT_SECRET || 'google-client-secret'";
+    const secretExpr =
+      "process.env.BETTER_AUTH_SECRET || 'secret-morax-auth-key-change-in-production'";
+    const baseUrlExpr =
+      "process.env.BETTER_AUTH_URL || 'http://localhost:3001'";
+    const cookieDomainExpr = 'process.env.COOKIE_DOMAIN';
+    const googleIdExpr = "process.env.GOOGLE_CLIENT_ID || 'google-client-id'";
+    const googleSecretExpr =
+      "process.env.GOOGLE_CLIENT_SECRET || 'google-client-secret'";
 
     const authLibLines: string[] = [
       '/* eslint-disable @typescript-eslint/no-explicit-any */',
@@ -183,9 +167,6 @@ export async function setupAuth(options: AuthSetupOptions) {
       "import { drizzleAdapter } from 'better-auth/adapters/drizzle';",
       "import { db, user, session, account, verification } from '@packages/db';",
     ];
-    if (hasEnv) {
-      authLibLines.push("import { env } from '@packages/env';");
-    }
     authLibLines.push(
       "import { isProduction, origins } from './origins.js';",
       '',

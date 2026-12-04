@@ -17,7 +17,6 @@ export interface AgentDocsOptions {
   webFramework?: 'nextjs' | 'react' | 'skip';
   linter?: string;
   formatter?: string;
-  hasEnv?: boolean;
   hasAuth?: boolean;
 }
 
@@ -37,7 +36,6 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
     webFramework,
     linter,
     formatter,
-    hasEnv,
     hasAuth,
   } = options;
 
@@ -60,11 +58,6 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
   if (hasAuth) {
     stack.push(
       '- **Authentication**: Better Auth with Drizzle adapter in `@packages/auth`',
-    );
-  }
-  if (hasEnv) {
-    stack.push(
-      '- **Environment Validation**: Type-safe `@packages/env` with Zod validation',
     );
   }
   if (hasDocker) {
@@ -95,12 +88,6 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
     'pnpm lint               # Run linter across all workspaces',
     'pnpm format             # Format codebase files',
   ];
-
-  if (hasEnv) {
-    commands.push(
-      'pnpm --filter @packages/env check # Validate all environment variables',
-    );
-  }
 
   if (hasDocker) {
     if (hasDockerScripts) {
@@ -133,7 +120,7 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
   commands.push('```');
 
   return [
-    `# CLAUDE.md â€” Agent & Assistant Guide for ${projectName}`,
+    `# CLAUDE.md Ã¢â‚¬â€ Agent & Assistant Guide for ${projectName}`,
     '',
     'This file provides guidelines and architectural context for Claude Code and AI assistants working in this repository.',
     '',
@@ -143,54 +130,50 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
     '## Workspace Structure',
     '```text',
     `${projectName}/`,
-    'â”œâ”€â”€ apps/',
+    'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ apps/',
     ...(hasServer
-      ? ['â”‚   â”œâ”€â”€ server/             # Backend API service']
+      ? [
+          'Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ server/             # Backend API service',
+        ]
       : []),
     ...(webFramework && webFramework !== 'skip'
-      ? ['â”‚   â””â”€â”€ web/                # Frontend application']
+      ? [
+          'Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ web/                # Frontend application',
+        ]
       : []),
-    'â”œâ”€â”€ packages/',
+    'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ packages/',
     ...(hasDb
       ? [
-          'â”‚   â”œâ”€â”€ db/                 # Drizzle ORM client, schemas & migrations',
+          'Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ db/                 # Drizzle ORM client, schemas & migrations',
         ]
       : []),
     ...(hasAuth
       ? [
-          'â”‚   â”œâ”€â”€ auth/               # Shared Better Auth server configuration (@packages/auth)',
+          'Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ auth/               # Shared Better Auth server configuration (@packages/auth)',
         ]
       : []),
-    ...(hasEnv
-      ? [
-          'â”‚   â”œâ”€â”€ env/                # Type-safe environment schemas (@packages/env)',
-        ]
-      : []),
-    'â”‚   â””â”€â”€ typescript/         # Shared TypeScript configs (@packages/typescript)',
+    'Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ typescript/         # Shared TypeScript configs (@packages/typescript)',
     ...(hasDocker
-      ? ['â”œâ”€â”€ docker/                 # docker-compose.yml configuration']
+      ? [
+          'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ docker/                 # docker-compose.yml configuration',
+        ]
       : []),
     ...(hasDockerScripts
       ? [
-          'â”œâ”€â”€ scripts/                # Helper scripts (docker.sh, docker.js)',
+          'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ scripts/                # Helper scripts (docker.sh, docker.js)',
         ]
       : []),
-    'â”œâ”€â”€ .env                    # Monorepo single source of truth for secrets',
-    'â””â”€â”€ package.json            # Root workspace orchestrator',
+    'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ .env                    # Monorepo single source of truth for secrets',
+    'Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ package.json            # Root workspace orchestrator',
     '```',
     '',
     '## Key Commands',
     ...commands,
     '',
     '## Core Architecture & Conventions',
-    '1. **Type-Safe Environment Variables**:',
-    ...(hasEnv
-      ? [
-          '   - Never read `process.env` directly in server or database code.',
-          '   - Use `@packages/env` namespace accessors: `env.server.PORT`, `env.db.DATABASE_URL`, `env.docker.*`.',
-          "   - In frontend React/Vite, use `import { env } from '@packages/env/web'` or static `import.meta.env.*`.",
-        ]
-      : ['   - All infrastructure credentials live in the root `.env` file.']),
+    '1. **Environment Variables**:',
+    '   - Each app and package manages its own `.env`, `.env.example`, and `.env.production` files.',
+    '   - Read environment variables via standard `process.env` (or `import.meta.env` in Vite).',
     ...(hasDb
       ? [
           '2. **Database & Schema Rules**:',
@@ -218,7 +201,7 @@ export function generateAgentsMd(options: AgentDocsOptions): string {
   const { projectName } = options;
 
   return [
-    `# AGENTS.md â€” Universal AI Agent Guidelines for ${projectName}`,
+    `# AGENTS.md Ã¢â‚¬â€ Universal AI Agent Guidelines for ${projectName}`,
     '',
     'This document defines behavior rules, code conventions, and system architecture for AI agents (Cursor, Antigravity, Windsurf, Copilot, Codex) modifying this repository.',
     '',

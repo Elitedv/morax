@@ -15,7 +15,6 @@ export interface ProjectDocsOptions {
   dockerServices?: { postgres?: boolean; redis?: boolean };
   hasRedis?: boolean;
   webFramework?: 'nextjs' | 'react' | 'skip';
-  hasEnv?: boolean;
   hasAuth?: boolean;
   hasSharedUi?: boolean;
 }
@@ -39,14 +38,13 @@ export async function setupProjectDocs(
     hasDockerScripts,
     dockerServices,
     webFramework,
-    hasEnv,
     hasAuth,
     hasSharedUi,
   } = options;
 
   // 1. docs/ARCHITECTURE.md
   const architectureMd = [
-    `# Architecture Overview â€” ${projectName}`,
+    `# Architecture Overview Ã¢â‚¬â€ ${projectName}`,
     '',
     'This document outlines the high-level architecture and workspace structure of this monorepo.',
     '',
@@ -68,11 +66,6 @@ export async function setupProjectDocs(
     ...(hasDb
       ? [
           `  - **\`@packages/db\`**: Centralized database schemas, migrations, and Drizzle ORM client.`,
-        ]
-      : []),
-    ...(hasEnv
-      ? [
-          `  - **\`@packages/env\`**: Type-safe environment validation schemas powered by Zod.`,
         ]
       : []),
     ...(hasAuth
@@ -99,9 +92,8 @@ export async function setupProjectDocs(
     '',
     '## Dependency Flow',
     '```text',
-    ...(hasSharedUi ? ['apps/web â”€â”€â–º @packages/ui'] : []),
-    'apps/web â”€â”€â–º @packages/env',
-    'apps/server â”€â”€â–º @packages/db â”€â”€â–º @packages/env',
+    ...(hasSharedUi ? ['apps/web Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€“Âº @packages/ui'] : []),
+    ...(hasServer && hasDb ? ['apps/server -> @packages/db'] : []),
     '```',
     '',
     'Internal workspace dependencies are linked using pnpm workspace protocols (`workspace:*`).',
@@ -123,13 +115,13 @@ export async function setupProjectDocs(
       '## Structure',
       '```text',
       'packages/db/',
-      'â”œâ”€â”€ src/',
-      'â”‚   â”œâ”€â”€ schema/             # Drizzle table schemas and type definitions',
-      'â”‚   â”‚   â””â”€â”€ index.ts',
-      'â”‚   â”œâ”€â”€ client.ts           # Initialized Drizzle client instance',
-      'â”‚   â””â”€â”€ index.ts            # Public library exports',
-      'â”œâ”€â”€ drizzle/                # Generated SQL migration files',
-      'â””â”€â”€ drizzle.config.ts       # Drizzle Kit configuration',
+      'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ src/',
+      'Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ schema/             # Drizzle table schemas and type definitions',
+      'Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ index.ts',
+      'Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ client.ts           # Initialized Drizzle client instance',
+      'Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ index.ts            # Public library exports',
+      'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ drizzle/                # Generated SQL migration files',
+      'Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ drizzle.config.ts       # Drizzle Kit configuration',
       '```',
       '',
       '## Common Commands',
@@ -180,41 +172,7 @@ export async function setupProjectDocs(
     );
   }
 
-  // 4. docs/ENV.md (if env package is configured)
-  if (hasEnv) {
-    const envMd = [
-      `# Environment Validation (@packages/env)`,
-      '',
-      'Type-safe environment management validated with **Zod** at runtime.',
-      '',
-      '## Architecture',
-      'The `@packages/env` package provides unified access with namespace safety:',
-      '',
-      '```typescript',
-      "import { env } from '@packages/env';",
-      '',
-      '// Backend server variables',
-      'const port = env.server.PORT;',
-      '',
-      '// Database variables',
-      'const dbUrl = env.db.DATABASE_URL;',
-      '```',
-      '',
-      '## Validating All Environments',
-      'Run the standalone check to verify all required variables without starting servers:',
-      '```bash',
-      'pnpm --filter @packages/env check',
-      '```',
-      '',
-      '## Adding New Environment Variables',
-      '1. Add the variable to `.env` and `.env.example`.',
-      '2. Update the corresponding schema in `packages/env/src/schema/*.ts`.',
-      '',
-    ].join('\n');
-    await fsPromises.writeFile(path.join(docsDir, 'ENV.md'), envMd, 'utf8');
-  }
-
-  // 5. docs/DOCKER.md (if docker is configured)
+  // 4. docs/DOCKER.md (if docker is configured)
   if (hasDocker) {
     const dockerMd = [
       `# Docker Infrastructure`,
@@ -313,10 +271,10 @@ export async function setupProjectDocs(
       '## Structure',
       '```text',
       'packages/auth/',
-      'â”œâ”€â”€ src/',
-      'â”‚   â”œâ”€â”€ index.ts        # Server auth instance: betterAuth({...})',
-      'â”‚   â””â”€â”€ origins.ts      # Allowed trusted CORS origins',
-      'â””â”€â”€ package.json',
+      'Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ src/',
+      'Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ index.ts        # Server auth instance: betterAuth({...})',
+      'Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ origins.ts      # Allowed trusted CORS origins',
+      'Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ package.json',
       '```',
       '',
       '## Server Mounting',

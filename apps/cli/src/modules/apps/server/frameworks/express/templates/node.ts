@@ -1,4 +1,10 @@
-export function renderExpressNodeTemplate(hasDb: boolean): string {
+import type { ServerRuntime } from '../../../types.js';
+
+export function renderExpressTemplate(
+  hasDb: boolean,
+  runtime: ServerRuntime = 'node',
+): string {
+  const runtimeLabel = runtime === 'bun' ? 'Bun' : 'Node.js';
   const dbImport = hasDb ? ["import { db, users } from '@packages/db';"] : [];
   const userRoute = hasDb
     ? [
@@ -39,7 +45,7 @@ export function renderExpressNodeTemplate(hasDb: boolean): string {
     '// Root route',
     "app.get('/', (req, res) => {",
     '  res.json({',
-    "    message: 'Welcome to the Morax Express API (Node.js)!',",
+    `    message: 'Welcome to the Morax Express API (${runtimeLabel})!',`,
     "    status: 'healthy',",
     '  });',
     '});',
@@ -56,7 +62,7 @@ export function renderExpressNodeTemplate(hasDb: boolean): string {
     '',
     "if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {",
     '  app.listen(port, () => {',
-    '    console.log(`ðŸš€ Express server running on http://localhost:${port}`);',
+    '    console.log(`🚀 Express server running on http://localhost:${port}`);',
     '  });',
     '}',
     '',

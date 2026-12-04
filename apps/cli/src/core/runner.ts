@@ -47,8 +47,7 @@ import {
 } from '../modules/apps/server/index.js';
 import { addWeb } from '../modules/apps/web/index.js';
 import { promptUiPackage, runUiSetup } from '../modules/packages/ui/index.js';
-import { runEnvSetup, promptEnv } from '../modules/packages/env/index.js';
-import { promptAuth, setupAuth } from '../modules/packages/auth/index.js';
+import { setupAuth, promptAuth } from '../modules/packages/auth/index.js';
 import { setupDocker } from '../modules/docker/index.js';
 import type { GitHookType, ServerRuntime } from '../types/index.js';
 
@@ -201,16 +200,14 @@ export async function runWorkspaceScaffolder(
   }
 
   // =========================================================================
-  // STEP 6: Environment & Authentication Packages (@packages/env & @packages/auth)
+  // STEP 6: Authentication Package (@packages/auth) & Environment Files
   // =========================================================================
-  const shouldSetupEnv = await promptEnv();
-
   let shouldSetupAuth = false;
   if (dbConfig.orm === 'drizzle') {
     shouldSetupAuth = await promptAuth();
   }
 
-  // Write root .env and .env.example
+  // Write per-app and per-package .env, .env.example, and .env.production files
   await setupRootEnv(projectPath, {
     db: dbConfig,
     redis: setupRedis,
@@ -218,21 +215,6 @@ export async function runWorkspaceScaffolder(
     hasAuth: shouldSetupAuth,
     webFramework,
   });
-
-  // Setup type-safe environment package (@packages/env)
-  if (shouldSetupEnv) {
-    await runEnvSetup(projectPath, {
-      projectPath,
-      hasDb: dbConfig.orm !== 'none',
-      dbDialect: dbConfig.dialect,
-      postgresProvider: dbConfig.postgresProvider,
-      hasDocker: isPostgresDocker || setupRedis,
-      hasRedis: setupRedis,
-      hasServer: serverFramework !== 'none',
-      hasAuth: shouldSetupAuth,
-      webFramework,
-    });
-  }
 
   // Setup Better Auth package (@packages/auth)
   if (shouldSetupAuth) {
@@ -244,7 +226,6 @@ export async function runWorkspaceScaffolder(
       webFramework,
       hasServer: serverFramework !== 'none',
       hasWeb: webFramework !== 'skip',
-      hasEnv: shouldSetupEnv,
     });
   }
 
@@ -269,7 +250,6 @@ export async function runWorkspaceScaffolder(
     webFramework,
     linter,
     formatter,
-    hasEnv: shouldSetupEnv,
     hasAuth: shouldSetupAuth,
     hasSharedUi,
   });
