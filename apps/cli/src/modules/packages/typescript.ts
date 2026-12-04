@@ -18,7 +18,7 @@ export async function setupTypescript(projectPath: string) {
   const tsPackageRaw = await fsPromises.readFile(tsPackagePath, 'utf8');
   const tsPkg = JSON.parse(tsPackageRaw);
 
-  tsPkg.name = '@config/typescript';
+  tsPkg.name = '@packages/typescript';
   tsPkg.version = '1.0.0';
   tsPkg.private = true;
   tsPkg.files = ['tsconfig.json'];
@@ -75,11 +75,11 @@ export async function runTypescriptSetup(projectPath: string) {
     await setupTypescript(projectPath);
     s.stop(
       pc.green(
-        '✔ Success: Modular TypeScript config configured in packages/typescript',
+        'âœ” Success: Modular TypeScript config configured in packages/typescript',
       ),
     );
   } catch (error: any) {
-    s.stop(pc.red('✖ Failed: TypeScript config setup failed'));
+    s.stop(pc.red('âœ– Failed: TypeScript config setup failed'));
     console.error(pc.red(`\nError details: ${error.message || error}`));
     process.exit(1);
   }

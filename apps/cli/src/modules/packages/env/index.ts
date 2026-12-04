@@ -18,7 +18,7 @@ export * from './types.js';
 
 export async function promptEnv(): Promise<boolean> {
   const result = await confirm({
-    message: `Configure ${pc.cyan('packages/env')}? ${pc.dim('(@repo/env: zod, dotenv)')}`,
+    message: `Configure ${pc.cyan('packages/env')}? ${pc.dim('(@packages/env: zod, dotenv)')}`,
     initialValue: true,
   });
   handleCancel(result);
@@ -61,7 +61,7 @@ async function updateDbForEnv(projectPath: string, dialect?: string) {
       newContent = [
         "import { drizzle } from 'drizzle-orm/libsql';",
         "import { createClient } from '@libsql/client';",
-        "import { env } from '@repo/env';",
+        "import { env } from '@packages/env';",
         "import * as schema from './schema/index.js';",
         '',
         'export const client = createClient({ url: env.db.DB_FILE_NAME });',
@@ -73,7 +73,7 @@ async function updateDbForEnv(projectPath: string, dialect?: string) {
       newContent = [
         "import { drizzle } from 'drizzle-orm/neon-serverless';",
         "import { Pool } from '@neondatabase/serverless';",
-        "import { env } from '@repo/env';",
+        "import { env } from '@packages/env';",
         "import * as schema from './schema/index.js';",
         '',
         'export const pool = new Pool({',
@@ -88,7 +88,7 @@ async function updateDbForEnv(projectPath: string, dialect?: string) {
       newContent = [
         "import { drizzle } from 'drizzle-orm/neon-http';",
         "import { neon } from '@neondatabase/serverless';",
-        "import { env } from '@repo/env';",
+        "import { env } from '@packages/env';",
         "import * as schema from './schema/index.js';",
         '',
         'export const sql = neon(env.db.DATABASE_URL);',
@@ -100,7 +100,7 @@ async function updateDbForEnv(projectPath: string, dialect?: string) {
       newContent = [
         "import { drizzle } from 'drizzle-orm/node-postgres';",
         "import { Pool } from 'pg';",
-        "import { env } from '@repo/env';",
+        "import { env } from '@packages/env';",
         "import * as schema from './schema/index.js';",
         '',
         'export const pool = new Pool({',
@@ -127,7 +127,7 @@ async function updateDbForEnv(projectPath: string, dialect?: string) {
     const dbDialect = dialect || 'postgresql';
     const newDrizzleConfig = [
       "import { defineConfig } from 'drizzle-kit';",
-      "import { env } from '@repo/env';",
+      "import { env } from '@packages/env';",
       '',
       'export default defineConfig({',
       "  out: './drizzle',",
@@ -150,8 +150,8 @@ async function updateServerEntryForEnv(projectPath: string) {
   try {
     let content = await fsPromises.readFile(indexFile, 'utf8');
 
-    if (!content.includes('@repo/env')) {
-      content = "import { env } from '@repo/env';\n" + content;
+    if (!content.includes('@packages/env')) {
+      content = "import { env } from '@packages/env';\n" + content;
     }
 
     // Replace process.env.PORT throw check with env.server.PORT
@@ -204,7 +204,7 @@ export async function setupEnvPackage(options: EnvSetupOptions) {
 
   // 3. Write tsconfig.json
   const tsconfig = {
-    extends: '@config/typescript/tsconfig.json',
+    extends: '@packages/typescript/tsconfig.json',
     compilerOptions: {
       rootDir: 'src',
       outDir: 'dist',
@@ -275,11 +275,11 @@ export async function setupEnvPackage(options: EnvSetupOptions) {
   const indexCode = renderIndexEnvTemplate(options);
   await fsPromises.writeFile(path.join(srcDir, 'index.ts'), indexCode, 'utf8');
 
-  // 12. Wire @repo/env into packages/db, apps/server, packages/auth, and apps/web
+  // 12. Wire @packages/env into packages/db, apps/server, packages/auth, and apps/web
   if (hasDb) {
     await addDependencyToPackage(
       path.join(projectPath, 'packages', 'db', 'package.json'),
-      '@repo/env',
+      '@packages/env',
       'workspace:*',
     );
     await updateDbForEnv(projectPath, dbDialect);
@@ -288,7 +288,7 @@ export async function setupEnvPackage(options: EnvSetupOptions) {
   if (hasServer) {
     await addDependencyToPackage(
       path.join(projectPath, 'apps', 'server', 'package.json'),
-      '@repo/env',
+      '@packages/env',
       'workspace:*',
     );
     await updateServerEntryForEnv(projectPath);
@@ -297,7 +297,7 @@ export async function setupEnvPackage(options: EnvSetupOptions) {
   if (hasAuth) {
     await addDependencyToPackage(
       path.join(projectPath, 'packages', 'auth', 'package.json'),
-      '@repo/env',
+      '@packages/env',
       'workspace:*',
     );
   }
@@ -312,7 +312,7 @@ export async function setupEnvPackage(options: EnvSetupOptions) {
         if (entry.isDirectory() && entry.name !== 'server') {
           await addDependencyToPackage(
             path.join(appsDir, entry.name, 'package.json'),
-            '@repo/env',
+            '@packages/env',
             'workspace:*',
           );
         }
@@ -331,11 +331,11 @@ export async function runEnvSetup(
     await setupEnvPackage(options);
     s.stop(
       pc.green(
-        '✔ Success: Type-safe environment package (@repo/env) configured in packages/env',
+        'âœ” Success: Type-safe environment package (@packages/env) configured in packages/env',
       ),
     );
   } catch (error: any) {
-    s.stop(pc.red('✖ Failed: Environment package setup failed'));
+    s.stop(pc.red('âœ– Failed: Environment package setup failed'));
     console.error(pc.red(`\nError details: ${error.message || error}`));
     process.exit(1);
   }

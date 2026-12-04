@@ -116,7 +116,7 @@ export async function setupDrizzle(
         ? `PostgreSQL (Neon ${neonMode === 'pool' ? 'Pool' : 'Serverless'})`
         : 'PostgreSQL (Docker)';
 
-  dbPkg.name = '@repo/db';
+  dbPkg.name = '@packages/db';
   dbPkg.version = '1.0.0';
   dbPkg.description = `Shared Drizzle ORM database layer (${providerLabel})`;
   dbPkg.private = true;
@@ -149,7 +149,7 @@ export async function setupDrizzle(
   }
 
   dbPkg.devDependencies = {
-    '@config/typescript': 'workspace:*',
+    '@packages/typescript': 'workspace:*',
   };
 
   // Remove defaults that are not needed
@@ -165,7 +165,7 @@ export async function setupDrizzle(
 
   // 4. Create tsconfig.json matching rootDir: . and node types for drizzle.config.ts
   const tsconfigContent = {
-    extends: '@config/typescript/tsconfig.json',
+    extends: '@packages/typescript/tsconfig.json',
     compilerOptions: {
       rootDir: '.',
       outDir: 'dist',
@@ -457,10 +457,10 @@ export async function setupDrizzle(
     ' * Starter database seeder',
     ' */',
     'export async function seed() {',
-    "  console.log('🌱 [Seed] Starting database seeding...\\n');",
+    "  console.log('ðŸŒ± [Seed] Starting database seeding...\\n');",
     '',
     '  try {',
-    "    console.log('👥 [Seed] Seeding sample user...');",
+    "    console.log('ðŸ‘¥ [Seed] Seeding sample user...');",
     '    await db',
     '      .insert(users)',
     '      .values({',
@@ -469,9 +469,9 @@ export async function setupDrizzle(
     '      })',
     '      .onConflictDoNothing();',
     '',
-    "    console.log('🎉 [Seed] Seeding completed successfully!\\n');",
+    "    console.log('ðŸŽ‰ [Seed] Seeding completed successfully!\\n');",
     '  } catch (error) {',
-    "    console.error('❌ [Seed] Error occurred during database seeding:', error);",
+    "    console.error('âŒ [Seed] Error occurred during database seeding:', error);",
     '    process.exitCode = 1;',
     '  } finally {',
     `    ${seedTeardown}`,
@@ -518,25 +518,25 @@ export async function setupDrizzle(
   let dockerDocs = '';
   if (dialect === 'postgresql' && postgresProvider === 'docker') {
     dockerDocs = [
-      '- `pnpm docker:db` — Start local PostgreSQL Docker container (run from workspace root).',
-      '- `pnpm docker:down` — Stop Docker infrastructure (run from workspace root).',
+      '- `pnpm docker:db` â€” Start local PostgreSQL Docker container (run from workspace root).',
+      '- `pnpm docker:down` â€” Stop Docker infrastructure (run from workspace root).',
     ].join('\n');
   }
 
   const readmeContent = [
-    '# @repo/db',
+    '# @packages/db',
     '',
     `Shared database layer powered by **Drizzle ORM (${providerLabel})**.`,
     '',
     '## Available Scripts',
     '',
     dockerDocs,
-    '- `pnpm db:generate` — Generate SQL migrations based on schema changes.',
-    '- `pnpm db:push` — Push schema directly to the database without generating migrations.',
-    '- `pnpm db:migrate` — Apply generated migrations to the database.',
-    '- `pnpm db:seed` — Seed starter database records.',
-    '- `pnpm db:studio` — Open Drizzle Studio visual browser for inspecting and editing data.',
-    '- `pnpm db:check` — Check migration history and verify consistency.',
+    '- `pnpm db:generate` â€” Generate SQL migrations based on schema changes.',
+    '- `pnpm db:push` â€” Push schema directly to the database without generating migrations.',
+    '- `pnpm db:migrate` â€” Apply generated migrations to the database.',
+    '- `pnpm db:seed` â€” Seed starter database records.',
+    '- `pnpm db:studio` â€” Open Drizzle Studio visual browser for inspecting and editing data.',
+    '- `pnpm db:check` â€” Check migration history and verify consistency.',
     '',
   ]
     .filter(Boolean)
@@ -582,11 +582,11 @@ export async function runDrizzleSetup(
     );
     s.stop(
       pc.green(
-        `✔ Success: Modular Drizzle ORM (${label}) configured in packages/db`,
+        `âœ” Success: Modular Drizzle ORM (${label}) configured in packages/db`,
       ),
     );
   } catch (error: any) {
-    s.stop(pc.red('✖ Failed: Drizzle ORM setup failed'));
+    s.stop(pc.red('âœ– Failed: Drizzle ORM setup failed'));
     console.error(pc.red(`\nError details: ${error.message || error}`));
     process.exit(1);
   }

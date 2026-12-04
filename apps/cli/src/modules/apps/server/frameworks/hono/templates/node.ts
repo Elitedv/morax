@@ -1,5 +1,5 @@
 export function renderHonoNodeTemplate(hasDb: boolean): string {
-  const dbImport = hasDb ? ["import { db, users } from '@repo/db';"] : [];
+  const dbImport = hasDb ? ["import { db, users } from '@packages/db';"] : [];
   const userRoute = hasDb
     ? [
         '// Example endpoint querying shared database package (Drizzle ORM)',
@@ -62,7 +62,7 @@ export function renderHonoNodeTemplate(hasDb: boolean): string {
     '      port,',
     '    },',
     '    (info) => {',
-    '      console.log(`🚀 Hono server running on http://localhost:${info.port}`);',
+    '      console.log(`ðŸš€ Hono server running on http://localhost:${info.port}`);',
     '    },',
     '  );',
     '}',

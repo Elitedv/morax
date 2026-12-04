@@ -35,13 +35,13 @@ export async function setupHono(options: ServerSetupOptions) {
   serverPkg.scripts = getHonoScripts(runtime, linter);
 
   serverPkg.devDependencies = {
-    '@config/typescript': 'workspace:*',
+    '@packages/typescript': 'workspace:*',
   };
 
   if (hasDb) {
     serverPkg.dependencies = {
       ...(serverPkg.dependencies || {}),
-      '@repo/db': 'workspace:*',
+      '@packages/db': 'workspace:*',
     };
   }
 
@@ -57,7 +57,7 @@ export async function setupHono(options: ServerSetupOptions) {
 
   // 4. Create tsconfig.json extending the base shared config
   const tsconfigContent = {
-    extends: '@config/typescript/tsconfig.json',
+    extends: '@packages/typescript/tsconfig.json',
     compilerOptions: {
       rootDir: 'src',
       outDir: 'dist',

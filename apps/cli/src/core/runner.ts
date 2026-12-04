@@ -104,7 +104,7 @@ export async function runWorkspaceScaffolder(
   const webFramework = await addWeb(projectPath);
 
   // =========================================================================
-  // STEP 2.5: Shared UI Component Library (@repo/ui)
+  // STEP 2.5: Shared UI Component Library (@packages/ui)
   // =========================================================================
   let hasSharedUi = false;
   if (webFramework !== 'skip') {
@@ -201,7 +201,7 @@ export async function runWorkspaceScaffolder(
   }
 
   // =========================================================================
-  // STEP 6: Environment & Authentication Packages (@repo/env & @repo/auth)
+  // STEP 6: Environment & Authentication Packages (@packages/env & @packages/auth)
   // =========================================================================
   const shouldSetupEnv = await promptEnv();
 
@@ -219,7 +219,7 @@ export async function runWorkspaceScaffolder(
     webFramework,
   });
 
-  // Setup type-safe environment package (@repo/env)
+  // Setup type-safe environment package (@packages/env)
   if (shouldSetupEnv) {
     await runEnvSetup(projectPath, {
       projectPath,
@@ -234,7 +234,7 @@ export async function runWorkspaceScaffolder(
     });
   }
 
-  // Setup Better Auth package (@repo/auth)
+  // Setup Better Auth package (@packages/auth)
   if (shouldSetupAuth) {
     await setupAuth({
       projectPath,
@@ -301,11 +301,11 @@ export async function runWorkspaceScaffolder(
     await runCommand('pnpm install', { cwd: projectPath, silent: true });
     s.stop(
       pc.green(
-        '✔ Success: Workspace dependencies and symlinks configured successfully',
+        'âœ” Success: Workspace dependencies and symlinks configured successfully',
       ),
     );
   } catch (error: any) {
-    s.stop(pc.red('✖ Warning: Final workspace installation failed'));
+    s.stop(pc.red('âœ– Warning: Final workspace installation failed'));
     console.error(pc.red(`\nError details: ${error.message || error}`));
   }
 

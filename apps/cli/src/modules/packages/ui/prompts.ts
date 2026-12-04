@@ -4,7 +4,7 @@ import handleCancel from '../../../utils/isCancel.js';
 
 export async function promptUiPackage(): Promise<boolean> {
   const result = await confirm({
-    message: `Do you want to setup the UI package in ${pc.cyan('packages/ui')}? ${pc.dim('(@repo/ui: shadcn, Radix & Tailwind)')}`,
+    message: `Do you want to setup the UI package in ${pc.cyan('packages/ui')}? ${pc.dim('(@packages/ui: shadcn, Radix & Tailwind)')}`,
     initialValue: true,
   });
 

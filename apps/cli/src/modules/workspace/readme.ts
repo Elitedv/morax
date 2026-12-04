@@ -70,10 +70,10 @@ export async function setupReadme(
       '### Database (Drizzle ORM)',
       'Manage schema migrations, seeding, and visual database inspector:',
       '```bash',
-      'pnpm --filter @repo/db db:push      # Push schema directly to database',
-      'pnpm --filter @repo/db db:seed      # Seed starter database records',
-      'pnpm --filter @repo/db db:studio    # Open Drizzle Studio visual GUI',
-      'pnpm --filter @repo/db db:generate  # Generate migration SQL files',
+      'pnpm --filter @packages/db db:push      # Push schema directly to database',
+      'pnpm --filter @packages/db db:seed      # Seed starter database records',
+      'pnpm --filter @packages/db db:studio    # Open Drizzle Studio visual GUI',
+      'pnpm --filter @packages/db db:generate  # Generate migration SQL files',
       '```',
       '',
     ];
@@ -82,11 +82,11 @@ export async function setupReadme(
   let authDocs: string[] = [];
   if (options.hasAuth) {
     authDocs = [
-      '### Authentication (@repo/auth)',
+      '### Authentication (@packages/auth)',
       'Better Auth server endpoints are mounted at `/api/auth/*` on your API server.',
-      'Server-side authentication instance and origins are exported from `@repo/auth`:',
+      'Server-side authentication instance and origins are exported from `@packages/auth`:',
       '```typescript',
-      "import { auth } from '@repo/auth';",
+      "import { auth } from '@packages/auth';",
       '```',
       '',
     ];
@@ -99,26 +99,26 @@ export async function setupReadme(
     '',
     '## Workspace Structure',
     '',
-    '- **`apps/`** — Frontend applications, backend servers, and user-facing services.',
-    '- **`packages/`** — Shared modules, TypeScript configurations, and common utility libraries.',
+    '- **`apps/`** â€” Frontend applications, backend servers, and user-facing services.',
+    '- **`packages/`** â€” Shared modules, TypeScript configurations, and common utility libraries.',
     ...(options.hasDocker
       ? [
-          '  - **`docker/`** — Local container infrastructure configurations (docker-compose.yml).',
+          '  - **`docker/`** â€” Local container infrastructure configurations (docker-compose.yml).',
         ]
       : []),
     ...(options.hasDockerScripts
       ? [
-          '  - **`scripts/`** — Cross-platform container helper scripts (docker.sh, docker.js).',
+          '  - **`scripts/`** â€” Cross-platform container helper scripts (docker.sh, docker.js).',
         ]
       : []),
     ...(options.hasDb
       ? [
-          `  - **\`packages/db\`** — Shared database schemas, migrations, and Drizzle ORM client.`,
+          `  - **\`packages/db\`** â€” Shared database schemas, migrations, and Drizzle ORM client.`,
         ]
       : []),
     ...(options.hasAuth
       ? [
-          `  - **\`packages/auth\`** — Shared Better Auth server instance and configuration.`,
+          `  - **\`packages/auth\`** â€” Shared Better Auth server instance and configuration.`,
         ]
       : []),
     '',

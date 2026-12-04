@@ -23,7 +23,7 @@ export interface AuthSetupOptions {
 
 export async function promptAuth(): Promise<boolean> {
   const result = await confirm({
-    message: `Configure ${pc.cyan('packages/auth')}? ${pc.dim('(@repo/auth: better-auth & Drizzle schemas)')}`,
+    message: `Configure ${pc.cyan('packages/auth')}? ${pc.dim('(@packages/auth: better-auth & Drizzle schemas)')}`,
     initialValue: true,
   });
 
@@ -35,7 +35,7 @@ export async function setupAuth(options: AuthSetupOptions) {
   const { projectPath, dialect, serverFramework, hasServer, hasEnv } = options;
 
   const s = spinner();
-  s.start('Configuring shared Better Auth package (@repo/auth)...');
+  s.start('Configuring shared Better Auth package (@packages/auth)...');
 
   try {
     const authDir = path.join(projectPath, 'packages', 'auth');
@@ -47,7 +47,7 @@ export async function setupAuth(options: AuthSetupOptions) {
 
     // 1. packages/auth/package.json
     const authPkg = {
-      name: '@repo/auth',
+      name: '@packages/auth',
       version: '1.0.0',
       description: 'Shared Better Auth server configurations',
       private: true,
@@ -72,12 +72,12 @@ export async function setupAuth(options: AuthSetupOptions) {
         build: 'tsc',
       },
       dependencies: {
-        '@repo/db': 'workspace:*',
+        '@packages/db': 'workspace:*',
         'better-auth': '^1.1.21',
-        ...(hasEnv ? { '@repo/env': 'workspace:*' } : {}),
+        ...(hasEnv ? { '@packages/env': 'workspace:*' } : {}),
       },
       devDependencies: {
-        '@config/typescript': 'workspace:*',
+        '@packages/typescript': 'workspace:*',
         typescript: '^5.7.3',
       },
     };
@@ -90,7 +90,7 @@ export async function setupAuth(options: AuthSetupOptions) {
 
     // 2. packages/auth/tsconfig.json
     const tsconfig = {
-      extends: '@config/typescript/tsconfig.json',
+      extends: '@packages/typescript/tsconfig.json',
       compilerOptions: {
         rootDir: 'src',
         outDir: 'dist',
@@ -117,7 +117,7 @@ export async function setupAuth(options: AuthSetupOptions) {
 
     const originsLibLines: string[] = [];
     if (hasEnv) {
-      originsLibLines.push("import { env } from '@repo/env';", '');
+      originsLibLines.push("import { env } from '@packages/env';", '');
     }
     originsLibLines.push(
       '/**',
@@ -181,10 +181,10 @@ export async function setupAuth(options: AuthSetupOptions) {
       '/* eslint-disable @typescript-eslint/no-explicit-any */',
       "import { betterAuth } from 'better-auth';",
       "import { drizzleAdapter } from 'better-auth/adapters/drizzle';",
-      "import { db, user, session, account, verification } from '@repo/db';",
+      "import { db, user, session, account, verification } from '@packages/db';",
     ];
     if (hasEnv) {
-      authLibLines.push("import { env } from '@repo/env';");
+      authLibLines.push("import { env } from '@packages/env';");
     }
     authLibLines.push(
       "import { isProduction, origins } from './origins.js';",
@@ -432,7 +432,7 @@ export async function setupAuth(options: AuthSetupOptions) {
         const rawPkg = await fsPromises.readFile(serverPkgPath, 'utf8');
         const pkg = JSON.parse(rawPkg);
         pkg.dependencies = pkg.dependencies || {};
-        pkg.dependencies['@repo/auth'] = 'workspace:*';
+        pkg.dependencies['@packages/auth'] = 'workspace:*';
         if (serverFramework === 'express') {
           pkg.dependencies['better-auth'] = '^1.1.21';
         }
@@ -449,10 +449,10 @@ export async function setupAuth(options: AuthSetupOptions) {
         let content = await fsPromises.readFile(serverIndexPath, 'utf8');
 
         if (serverFramework === 'express') {
-          if (!content.includes('@repo/auth')) {
+          if (!content.includes('@packages/auth')) {
             content = content.replace(
               "import express from 'express';",
-              "import express from 'express';\nimport { auth, trustedOrigins } from '@repo/auth';\nimport { toNodeHandler } from 'better-auth/node';",
+              "import express from 'express';\nimport { auth, trustedOrigins } from '@packages/auth';\nimport { toNodeHandler } from 'better-auth/node';",
             );
             // Replace basic cors with credentials-enabled cors
             content = content.replace(
@@ -467,10 +467,10 @@ export async function setupAuth(options: AuthSetupOptions) {
             await fsPromises.writeFile(serverIndexPath, content, 'utf8');
           }
         } else if (serverFramework === 'hono') {
-          if (!content.includes('@repo/auth')) {
+          if (!content.includes('@packages/auth')) {
             content = content.replace(
               "import { Hono } from 'hono';",
-              "import { Hono } from 'hono';\nimport { auth, trustedOrigins } from '@repo/auth';",
+              "import { Hono } from 'hono';\nimport { auth, trustedOrigins } from '@packages/auth';",
             );
             // Replace basic cors with credentials-enabled cors
             content = content.replace(
@@ -512,11 +512,11 @@ export async function setupAuth(options: AuthSetupOptions) {
     }
     s.stop(
       pc.green(
-        '✔ Success: Better Auth configured in packages/auth & packages/db',
+        'âœ” Success: Better Auth configured in packages/auth & packages/db',
       ),
     );
   } catch (error: any) {
-    s.stop(pc.red('✖ Failed: Better Auth setup encountered an error'));
+    s.stop(pc.red('âœ– Failed: Better Auth setup encountered an error'));
     console.error(pc.red(`\nError details: ${error.message || error}`));
   }
 }

@@ -1,5 +1,5 @@
 export function renderExpressBunTemplate(hasDb: boolean): string {
-  const dbImport = hasDb ? ["import { db, users } from '@repo/db';"] : [];
+  const dbImport = hasDb ? ["import { db, users } from '@packages/db';"] : [];
   const userRoute = hasDb
     ? [
         '// Example endpoint querying shared database package (Drizzle ORM)',
@@ -56,7 +56,7 @@ export function renderExpressBunTemplate(hasDb: boolean): string {
     '',
     "if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {",
     '  app.listen(port, () => {',
-    '    console.log(`🚀 Express server running on http://localhost:${port}`);',
+    '    console.log(`ðŸš€ Express server running on http://localhost:${port}`);',
     '  });',
     '}',
     '',

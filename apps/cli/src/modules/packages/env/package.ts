@@ -2,7 +2,7 @@ import type { EnvSetupOptions } from './types.js';
 
 export function getEnvPackageJson(_options?: EnvSetupOptions) {
   return {
-    name: '@repo/env',
+    name: '@packages/env',
     version: '1.0.0',
     private: true,
     type: 'module',
@@ -22,7 +22,7 @@ export function getEnvPackageJson(_options?: EnvSetupOptions) {
       dotenv: '^16.4.7',
     },
     devDependencies: {
-      '@config/typescript': 'workspace:*',
+      '@packages/typescript': 'workspace:*',
       '@types/node': '^22.13.0',
       tsx: '^4.19.3',
       typescript: '^5.7.0',

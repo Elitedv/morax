@@ -174,7 +174,7 @@ export async function askTypescript(): Promise<boolean> {
       {
         value: 'yes',
         label: 'Yes',
-        hint: '@config/typescript',
+        hint: '@packages/typescript',
       },
       {
         value: 'no',

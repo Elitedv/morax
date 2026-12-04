@@ -126,11 +126,11 @@ function collectShadcnRuntimeDeps(
 }
 
 /**
- * Ensures apps/web compiles @repo/ui (Next.js transpilePackages) and scans
+ * Ensures apps/web compiles @packages/ui (Next.js transpilePackages) and scans
  * packages/ui/src for Tailwind v4 utility classes (@source directive).
  */
 async function wireWebAppForUi(webDir: string) {
-  // 1. Add transpilePackages: ['@repo/ui'] to next.config.* if present
+  // 1. Add transpilePackages: ['@packages/ui'] to next.config.* if present
   for (const configName of [
     'next.config.ts',
     'next.config.mjs',
@@ -143,7 +143,7 @@ async function wireWebAppForUi(webDir: string) {
 
       const updated = content.replace(
         /(const\s+nextConfig[^=]*=\s*\{|export\s+default\s+\{)/,
-        `$1\n  transpilePackages: ['@repo/ui'],`,
+        `$1\n  transpilePackages: ['@packages/ui'],`,
       );
       if (updated !== content) {
         await fsPromises.writeFile(configPath, updated, 'utf8');
@@ -152,7 +152,7 @@ async function wireWebAppForUi(webDir: string) {
     } catch {}
   }
 
-  // 2. Add Tailwind v4 @source directive in apps/web CSS so @repo/ui classes are generated
+  // 2. Add Tailwind v4 @source directive in apps/web CSS so @packages/ui classes are generated
   const cssCandidates = [
     path.join(webDir, 'src', 'app', 'globals.css'),
     path.join(webDir, 'app', 'globals.css'),
@@ -261,9 +261,9 @@ export async function setupUiPackage(options: SetupUiOptions) {
       'utf8',
     );
 
-    // Initial package.json for @repo/ui
+    // Initial package.json for @packages/ui
     const pkgJson = {
-      name: '@repo/ui',
+      name: '@packages/ui',
       version: '0.1.0',
       description: '',
       exports: {
@@ -408,13 +408,13 @@ export async function setupUiPackage(options: SetupUiOptions) {
       );
     }
 
-    // Link @repo/ui into apps/web/package.json
+    // Link @packages/ui into apps/web/package.json
     try {
       const webPkgPath = path.join(webDir, 'package.json');
       const webPkgRaw = await fsPromises.readFile(webPkgPath, 'utf8');
       const webPkg = JSON.parse(webPkgRaw);
       webPkg.dependencies = webPkg.dependencies || {};
-      webPkg.dependencies['@repo/ui'] = 'workspace:*';
+      webPkg.dependencies['@packages/ui'] = 'workspace:*';
       await fsPromises.writeFile(
         webPkgPath,
         JSON.stringify(webPkg, null, 2),
@@ -425,7 +425,7 @@ export async function setupUiPackage(options: SetupUiOptions) {
     // Wire apps/web (transpilePackages for Next.js & Tailwind @source for UI components)
     await wireWebAppForUi(webDir);
 
-    s.stop(pc.green('✔ Initialized packages/ui directory and configuration'));
+    s.stop(pc.green('âœ” Initialized packages/ui directory and configuration'));
 
     // 4. Install shadcn-related dependencies mirrored from apps/web (icons, primitives, fonts, cn, tailwind)
     const runtimeDeps = collectShadcnRuntimeDeps(webPkg, componentsConfig);
@@ -437,7 +437,7 @@ export async function setupUiPackage(options: SetupUiOptions) {
     await runCommand('pnpm add -D tailwindcss', { cwd: uiDir });
     await removeBunLockfiles(uiDir, projectPath);
     sInstall.stop(
-      pc.green('✔ Installed shadcn & Tailwind dependencies in packages/ui'),
+      pc.green('âœ” Installed shadcn & Tailwind dependencies in packages/ui'),
     );
 
     // 5. Interactive bunx shadcn add command
@@ -464,11 +464,11 @@ export async function setupUiPackage(options: SetupUiOptions) {
 
     console.log(
       pc.green(
-        '\n✔ Success: UI package (@repo/ui) configured successfully in packages/ui\n',
+        '\nâœ” Success: UI package (@packages/ui) configured successfully in packages/ui\n',
       ),
     );
   } catch (error: any) {
-    s.stop(pc.red('✖ Failed: Setting up packages/ui failed'));
+    s.stop(pc.red('âœ– Failed: Setting up packages/ui failed'));
     console.error(pc.red(`Error details: ${error.message || error}`));
     throw error;
   }
@@ -478,7 +478,7 @@ export async function runUiSetup(projectPath: string) {
   try {
     await setupUiPackage({ projectPath });
   } catch (error: any) {
-    console.error(pc.red(`\n✖ Failed: packages/ui setup failed`));
+    console.error(pc.red(`\nâœ– Failed: packages/ui setup failed`));
     console.error(pc.red(`Error details: ${error.message || error}\n`));
   }
 }

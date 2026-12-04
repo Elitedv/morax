@@ -46,7 +46,7 @@ export async function setupProjectDocs(
 
   // 1. docs/ARCHITECTURE.md
   const architectureMd = [
-    `# Architecture Overview — ${projectName}`,
+    `# Architecture Overview â€” ${projectName}`,
     '',
     'This document outlines the high-level architecture and workspace structure of this monorepo.',
     '',
@@ -67,25 +67,25 @@ export async function setupProjectDocs(
     '- **`packages/`**: Shared internal libraries consumed across applications.',
     ...(hasDb
       ? [
-          `  - **\`@repo/db\`**: Centralized database schemas, migrations, and Drizzle ORM client.`,
+          `  - **\`@packages/db\`**: Centralized database schemas, migrations, and Drizzle ORM client.`,
         ]
       : []),
     ...(hasEnv
       ? [
-          `  - **\`@repo/env\`**: Type-safe environment validation schemas powered by Zod.`,
+          `  - **\`@packages/env\`**: Type-safe environment validation schemas powered by Zod.`,
         ]
       : []),
     ...(hasAuth
       ? [
-          `  - **\`@repo/auth\`**: Centralized Better Auth server instance and configuration.`,
+          `  - **\`@packages/auth\`**: Centralized Better Auth server instance and configuration.`,
         ]
       : []),
     ...(hasSharedUi
       ? [
-          '  - **`@repo/ui`**: Shared UI component library powered by shadcn, Radix UI primitives, and Tailwind CSS.',
+          '  - **`@packages/ui`**: Shared UI component library powered by shadcn, Radix UI primitives, and Tailwind CSS.',
         ]
       : []),
-    '  - **`@config/typescript`**: Shared `tsconfig.json` base presets ensuring uniform compilation.',
+    '  - **`@packages/typescript`**: Shared `tsconfig.json` base presets ensuring uniform compilation.',
     ...(hasDocker
       ? [
           '- **`docker/`**: Container configurations for local databases and caching infrastructure.',
@@ -99,9 +99,9 @@ export async function setupProjectDocs(
     '',
     '## Dependency Flow',
     '```text',
-    ...(hasSharedUi ? ['apps/web ──► @repo/ui'] : []),
-    'apps/web ──► @repo/env',
-    'apps/server ──► @repo/db ──► @repo/env',
+    ...(hasSharedUi ? ['apps/web â”€â”€â–º @packages/ui'] : []),
+    'apps/web â”€â”€â–º @packages/env',
+    'apps/server â”€â”€â–º @packages/db â”€â”€â–º @packages/env',
     '```',
     '',
     'Internal workspace dependencies are linked using pnpm workspace protocols (`workspace:*`).',
@@ -116,33 +116,33 @@ export async function setupProjectDocs(
   // 2. docs/DATABASE.md (if database is configured)
   if (hasDb) {
     const dbMd = [
-      `# Database Architecture (@repo/db)`,
+      `# Database Architecture (@packages/db)`,
       '',
       `The database layer uses **Drizzle ORM** with **${dbDialect === 'sqlite' ? 'SQLite (LibSQL)' : `PostgreSQL (${postgresProvider ?? 'Docker'})`}**.`,
       '',
       '## Structure',
       '```text',
       'packages/db/',
-      '├── src/',
-      '│   ├── schema/             # Drizzle table schemas and type definitions',
-      '│   │   └── index.ts',
-      '│   ├── client.ts           # Initialized Drizzle client instance',
-      '│   └── index.ts            # Public library exports',
-      '├── drizzle/                # Generated SQL migration files',
-      '└── drizzle.config.ts       # Drizzle Kit configuration',
+      'â”œâ”€â”€ src/',
+      'â”‚   â”œâ”€â”€ schema/             # Drizzle table schemas and type definitions',
+      'â”‚   â”‚   â””â”€â”€ index.ts',
+      'â”‚   â”œâ”€â”€ client.ts           # Initialized Drizzle client instance',
+      'â”‚   â””â”€â”€ index.ts            # Public library exports',
+      'â”œâ”€â”€ drizzle/                # Generated SQL migration files',
+      'â””â”€â”€ drizzle.config.ts       # Drizzle Kit configuration',
       '```',
       '',
       '## Common Commands',
       '```bash',
-      'pnpm --filter @repo/db db:push      # Push schema changes directly to the database',
-      'pnpm --filter @repo/db db:generate  # Generate migration SQL files in drizzle/',
-      'pnpm --filter @repo/db db:migrate   # Apply migration files',
-      'pnpm --filter @repo/db db:studio    # Open visual Drizzle Studio inspector',
+      'pnpm --filter @packages/db db:push      # Push schema changes directly to the database',
+      'pnpm --filter @packages/db db:generate  # Generate migration SQL files in drizzle/',
+      'pnpm --filter @packages/db db:migrate   # Apply migration files',
+      'pnpm --filter @packages/db db:studio    # Open visual Drizzle Studio inspector',
       '```',
       '',
       '## Importing the Database Client',
       '```typescript',
-      "import { db, users } from '@repo/db';",
+      "import { db, users } from '@packages/db';",
       '',
       'const allUsers = await db.select().from(users);',
       '```',
@@ -163,7 +163,7 @@ export async function setupProjectDocs(
       '| :--- | :--- | :--- |',
       '| `GET` | `/` | Service welcome message and status verification |',
       '| `GET` | `/health` | Uptime and health check endpoint for monitoring |',
-      '| `GET` | `/api/v1/user` | User endpoint (queries `@repo/db` or returns sample user) |',
+      '| `GET` | `/api/v1/user` | User endpoint (queries `@packages/db` or returns sample user) |',
       '',
       '## Running Locally',
       '```bash',
@@ -183,15 +183,15 @@ export async function setupProjectDocs(
   // 4. docs/ENV.md (if env package is configured)
   if (hasEnv) {
     const envMd = [
-      `# Environment Validation (@repo/env)`,
+      `# Environment Validation (@packages/env)`,
       '',
       'Type-safe environment management validated with **Zod** at runtime.',
       '',
       '## Architecture',
-      'The `@repo/env` package provides unified access with namespace safety:',
+      'The `@packages/env` package provides unified access with namespace safety:',
       '',
       '```typescript',
-      "import { env } from '@repo/env';",
+      "import { env } from '@packages/env';",
       '',
       '// Backend server variables',
       'const port = env.server.PORT;',
@@ -203,7 +203,7 @@ export async function setupProjectDocs(
       '## Validating All Environments',
       'Run the standalone check to verify all required variables without starting servers:',
       '```bash',
-      'pnpm --filter @repo/env check',
+      'pnpm --filter @packages/env check',
       '```',
       '',
       '## Adding New Environment Variables',
@@ -306,17 +306,17 @@ export async function setupProjectDocs(
   // 7. docs/AUTH.md (if Better Auth is configured)
   if (hasAuth) {
     const authMd = [
-      `# Authentication Architecture (@repo/auth)`,
+      `# Authentication Architecture (@packages/auth)`,
       '',
       'Type-safe authentication and session management powered by **Better Auth** with **Drizzle ORM**.',
       '',
       '## Structure',
       '```text',
       'packages/auth/',
-      '├── src/',
-      '│   ├── index.ts        # Server auth instance: betterAuth({...})',
-      '│   └── origins.ts      # Allowed trusted CORS origins',
-      '└── package.json',
+      'â”œâ”€â”€ src/',
+      'â”‚   â”œâ”€â”€ index.ts        # Server auth instance: betterAuth({...})',
+      'â”‚   â””â”€â”€ origins.ts      # Allowed trusted CORS origins',
+      'â””â”€â”€ package.json',
       '```',
       '',
       '## Server Mounting',
@@ -324,7 +324,7 @@ export async function setupProjectDocs(
         ? [
             'Better Auth is mounted on the Hono backend at `/api/auth/**`:',
             '```typescript',
-            "import { auth } from '@repo/auth';",
+            "import { auth } from '@packages/auth';",
             '',
             "app.on(['POST', 'GET'], '/api/auth/**', (c) => auth.handler(c.req.raw));",
             '```',
@@ -332,7 +332,7 @@ export async function setupProjectDocs(
         : [
             'Better Auth is mounted on the Express backend at `/api/auth/*`:',
             '```typescript',
-            "import { auth } from '@repo/auth';",
+            "import { auth } from '@packages/auth';",
             "import { toNodeHandler } from 'better-auth/node';",
             '',
             "app.all('/api/auth/*', toNodeHandler(auth));",
@@ -340,7 +340,7 @@ export async function setupProjectDocs(
           ].join('\n'),
       '',
       '## Database Schemas',
-      'Better Auth tables are declared in `packages/db/src/schema/auth.ts` and exported via `@repo/db`:',
+      'Better Auth tables are declared in `packages/db/src/schema/auth.ts` and exported via `@packages/db`:',
       '- `user`: User profiles and verification flags',
       '- `session`: Active authenticated user sessions',
       '- `account`: OAuth and credential login links',

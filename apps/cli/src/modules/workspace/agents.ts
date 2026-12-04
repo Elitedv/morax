@@ -59,12 +59,12 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
   }
   if (hasAuth) {
     stack.push(
-      '- **Authentication**: Better Auth with Drizzle adapter in `@repo/auth`',
+      '- **Authentication**: Better Auth with Drizzle adapter in `@packages/auth`',
     );
   }
   if (hasEnv) {
     stack.push(
-      '- **Environment Validation**: Type-safe `@repo/env` with Zod validation',
+      '- **Environment Validation**: Type-safe `@packages/env` with Zod validation',
     );
   }
   if (hasDocker) {
@@ -98,7 +98,7 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
 
   if (hasEnv) {
     commands.push(
-      'pnpm --filter @repo/env check # Validate all environment variables',
+      'pnpm --filter @packages/env check # Validate all environment variables',
     );
   }
 
@@ -124,16 +124,16 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
     commands.push(
       '',
       '# Database (Drizzle ORM)',
-      'pnpm --filter @repo/db db:push      # Push schema directly to database',
-      'pnpm --filter @repo/db db:studio    # Launch visual Drizzle Studio GUI',
-      'pnpm --filter @repo/db db:generate  # Generate migration SQL files',
+      'pnpm --filter @packages/db db:push      # Push schema directly to database',
+      'pnpm --filter @packages/db db:studio    # Launch visual Drizzle Studio GUI',
+      'pnpm --filter @packages/db db:generate  # Generate migration SQL files',
     );
   }
 
   commands.push('```');
 
   return [
-    `# CLAUDE.md — Agent & Assistant Guide for ${projectName}`,
+    `# CLAUDE.md â€” Agent & Assistant Guide for ${projectName}`,
     '',
     'This file provides guidelines and architectural context for Claude Code and AI assistants working in this repository.',
     '',
@@ -143,36 +143,40 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
     '## Workspace Structure',
     '```text',
     `${projectName}/`,
-    '├── apps/',
-    ...(hasServer ? ['│   ├── server/             # Backend API service'] : []),
-    ...(webFramework && webFramework !== 'skip'
-      ? ['│   └── web/                # Frontend application']
+    'â”œâ”€â”€ apps/',
+    ...(hasServer
+      ? ['â”‚   â”œâ”€â”€ server/             # Backend API service']
       : []),
-    '├── packages/',
+    ...(webFramework && webFramework !== 'skip'
+      ? ['â”‚   â””â”€â”€ web/                # Frontend application']
+      : []),
+    'â”œâ”€â”€ packages/',
     ...(hasDb
       ? [
-          '│   ├── db/                 # Drizzle ORM client, schemas & migrations',
+          'â”‚   â”œâ”€â”€ db/                 # Drizzle ORM client, schemas & migrations',
         ]
       : []),
     ...(hasAuth
       ? [
-          '│   ├── auth/               # Shared Better Auth server configuration (@repo/auth)',
+          'â”‚   â”œâ”€â”€ auth/               # Shared Better Auth server configuration (@packages/auth)',
         ]
       : []),
     ...(hasEnv
       ? [
-          '│   ├── env/                # Type-safe environment schemas (@repo/env)',
+          'â”‚   â”œâ”€â”€ env/                # Type-safe environment schemas (@packages/env)',
         ]
       : []),
-    '│   └── typescript/         # Shared TypeScript configs (@config/typescript)',
+    'â”‚   â””â”€â”€ typescript/         # Shared TypeScript configs (@packages/typescript)',
     ...(hasDocker
-      ? ['├── docker/                 # docker-compose.yml configuration']
+      ? ['â”œâ”€â”€ docker/                 # docker-compose.yml configuration']
       : []),
     ...(hasDockerScripts
-      ? ['├── scripts/                # Helper scripts (docker.sh, docker.js)']
+      ? [
+          'â”œâ”€â”€ scripts/                # Helper scripts (docker.sh, docker.js)',
+        ]
       : []),
-    '├── .env                    # Monorepo single source of truth for secrets',
-    '└── package.json            # Root workspace orchestrator',
+    'â”œâ”€â”€ .env                    # Monorepo single source of truth for secrets',
+    'â””â”€â”€ package.json            # Root workspace orchestrator',
     '```',
     '',
     '## Key Commands',
@@ -183,8 +187,8 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
     ...(hasEnv
       ? [
           '   - Never read `process.env` directly in server or database code.',
-          '   - Use `@repo/env` namespace accessors: `env.server.PORT`, `env.db.DATABASE_URL`, `env.docker.*`.',
-          "   - In frontend React/Vite, use `import { env } from '@repo/env/web'` or static `import.meta.env.*`.",
+          '   - Use `@packages/env` namespace accessors: `env.server.PORT`, `env.db.DATABASE_URL`, `env.docker.*`.',
+          "   - In frontend React/Vite, use `import { env } from '@packages/env/web'` or static `import.meta.env.*`.",
         ]
       : ['   - All infrastructure credentials live in the root `.env` file.']),
     ...(hasDb
@@ -192,7 +196,7 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
           '2. **Database & Schema Rules**:',
           '   - All Drizzle schemas are defined in `packages/db/src/schema/`.',
           '   - Export tables and inferred types (`User`, `NewUser`) from `schema/index.ts`.',
-          '   - Run `pnpm --filter @repo/db db:push` during prototyping or `db:generate` for migration files.',
+          '   - Run `pnpm --filter @packages/db db:push` during prototyping or `db:generate` for migration files.',
         ]
       : []),
     ...(hasServer
@@ -205,7 +209,7 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
       : []),
     '4. **TypeScript & Imports**:',
     '   - Strict mode is enforced across all packages.',
-    '   - Monorepo packages use workspace dependencies (e.g. `@repo/db: "workspace:*"`).',
+    '   - Monorepo packages use workspace dependencies (e.g. `@packages/db: "workspace:*"`).',
     '',
   ].join('\n');
 }
@@ -214,7 +218,7 @@ export function generateAgentsMd(options: AgentDocsOptions): string {
   const { projectName } = options;
 
   return [
-    `# AGENTS.md — Universal AI Agent Guidelines for ${projectName}`,
+    `# AGENTS.md â€” Universal AI Agent Guidelines for ${projectName}`,
     '',
     'This document defines behavior rules, code conventions, and system architecture for AI agents (Cursor, Antigravity, Windsurf, Copilot, Codex) modifying this repository.',
     '',
